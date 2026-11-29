@@ -1,0 +1,30 @@
+try:
+    from PySide6.QtCore import QObject,QEvent
+    from PySide6.QtWidgets import QApplication
+except ImportError:
+    from PySide2.QtCore import QObject,QEvent
+    from PySide2.QtWidgets import QApplication
+import hou
+
+class DragFilter(QObject):
+    def __init__(self):
+        super().__init__()
+
+    def PrintHello(self):
+        print("hello hello hello hello hello hello hello hello")
+
+    """Override Function"""
+    def eventFilter(self, watched, event):
+        if not isinstance(event, QEvent):
+            return False
+
+        if not hou.isUIAvailable():
+            return False
+        
+        pane = hou.ui.paneTabUnderCursor()
+        if not isinstance(pane, hou.NetworkEditor):
+            return False
+        # make only trigger once? how to?
+        import hdefereval
+        if event.type() == QEvent.Type.Drop:
+            hdefereval.executeDeferred(self.PrintHello)

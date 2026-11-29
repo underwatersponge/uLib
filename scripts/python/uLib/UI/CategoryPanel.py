@@ -11,8 +11,8 @@ class CategoryPanel(QFrame):
     def __init__(self, parent = None):
         super().__init__(parent)
         self.setObjectName("CategoryPanel")
-        self.setMinimumWidth(200)
-        self.setMaximumWidth(300)
+        # self.setMinimumWidth(200)
+        # self.setMaximumWidth(300)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 16, 12, 16)

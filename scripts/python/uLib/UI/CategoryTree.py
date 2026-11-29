@@ -14,4 +14,3 @@ class CategoryTree(QTreeWidget):
         # self.addTopLevelItem(item)
 
         return item
-    
