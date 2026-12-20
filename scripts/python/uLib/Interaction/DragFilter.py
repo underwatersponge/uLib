@@ -4,7 +4,10 @@ try:
 except ImportError:
     from PySide2.QtCore import QObject,QEvent
     from PySide2.QtWidgets import QApplication
+
 import hou
+
+from .DeSerialization import DeSerialization
 
 class DragFilter(QObject):
     def __init__(self):
@@ -12,6 +15,8 @@ class DragFilter(QObject):
 
     def PrintHello(self):
         print("hello hello hello hello hello hello hello hello")
+        DeSerialization()
+
 
     """Override Function"""
     def eventFilter(self, watched, event):

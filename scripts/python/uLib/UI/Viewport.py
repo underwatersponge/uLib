@@ -5,7 +5,7 @@ except ImportError:
     from PySide2 import QtCore,QtGui
     from PySide2.QtWidgets import QWidget,QTreeWidgetItem,QLabel,QVBoxLayout
 
-from .NodeGraphView import NodeGraphViewItem,NodeGraphViewList
+from .NodeGraphicView import NodeGraphViewItem,NodeGraphViewList
 
 class Viewport(QWidget):
     def __init__(self, parent = None):
