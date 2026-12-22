@@ -43,9 +43,9 @@ class MainWindow(QtWidgets.QWidget):
         self.vLayout.addWidget(self.splitter)
         self.setLayout(self.vLayout)
 
-    def Show(self):
+    def Show(self) ->None:
         self.show()
 
     """Override Functions"""
-    def closeEvent(self, event):#:QtGui.QCloseEvent):
+    def closeEvent(self, event) ->None:
         QtWidgets.QApplication.instance().removeEventFilter(self.dragfilter)

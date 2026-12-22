@@ -7,7 +7,7 @@ except ImportError:
     from PySide2.QtWidgets import QTreeWidget,QTreeWidgetItem
 
 class CategoryTree(QTreeWidget):
-    def AddItem(self, parent, text, data, count = None):
+    def AddItem(self, parent, text, data, count = None) ->QTreeWidgetItem:
         item = QTreeWidgetItem(parent, [text])
         item.setData(0, QtCore.Qt.ItemDataRole.UserRole, data)
         item.setData(0, QtCore.Qt.ItemDataRole.UserRole + 1, count)

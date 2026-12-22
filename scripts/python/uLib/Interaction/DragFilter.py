@@ -13,23 +13,22 @@ class DragFilter(QObject):
     def __init__(self):
         super().__init__()
 
-    def PrintHello(self):
-        print("hello hello hello hello hello hello hello hello")
+    def DeSerializationNodes(self) ->None:
         DeSerialization()
 
-
     """Override Function"""
-    def eventFilter(self, watched, event):
+    def eventFilter(self, watched, event) ->bool:
         if not isinstance(event, QEvent):
             return False
-
         if not hou.isUIAvailable():
             return False
         
         pane = hou.ui.paneTabUnderCursor()
         if not isinstance(pane, hou.NetworkEditor):
-            return False
+            return False 
         # make only trigger once? how to?
         import hdefereval
         if event.type() == QEvent.Type.Drop:
-            hdefereval.executeDeferred(self.PrintHello)
+            hdefereval.executeDeferred(self.DeSerializationNodes)
+            return True
+        return False

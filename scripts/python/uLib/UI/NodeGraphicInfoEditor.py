@@ -31,7 +31,7 @@ class NodeGraphicInfoEditorUI(QDialog):
         form.addRow("Desc:", self.descEditor)
         form.addRow(self.btn)
 
-    def GetData(self):
+    def GetData(self) ->NodeGraphicInfo:
         dataInfo = NodeGraphicInfo()
         if self.nameEditor.text():
             dataInfo.name = self.nameEditor.text()

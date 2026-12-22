@@ -35,14 +35,15 @@ class NodeGraphViewList(QListWidget):
 
         self.addBlock = False
 
-    def OnClicked(self, item):#item:QListWidgetItem):
+    def OnClicked(self, item:QListWidgetItem) ->None:
         data = item.data(QtCore.Qt.ItemDataRole.UserRole)
         print(data)
-    def OnDoubleClicked(self,item):
+
+    def OnDoubleClicked(self,item:QListWidgetItem) ->None:
         data = item.data(QtCore.Qt.ItemDataRole.UserRole)
         print("double clicked")
 
-    def AddItem(self, name = "hello"):
+    def AddItem(self, name:str = "hello") ->None:
         # find a better way to implement that? a timer?
         presseL = QtGui.QGuiApplication.mouseButtons() & QtCore.Qt.MouseButton.LeftButton
         presseR = QtGui.QGuiApplication.mouseButtons() & QtCore.Qt.MouseButton.RightButton
@@ -64,7 +65,7 @@ class NodeGraphViewList(QListWidget):
         self.addBlock = False
 
     """Override Functions"""
-    def startDrag(self, supportedActions):#override function
+    def startDrag(self, supportedActions) ->None:
         item = self.currentItem()
         data = item.data(QtCore.Qt.ItemDataRole.UserRole)
         print(data)
@@ -77,7 +78,7 @@ class NodeGraphViewList(QListWidget):
         test = drag.exec_(QtCore.Qt.DropAction.CopyAction)
         print(test)
         
-    def dragEnterEvent(self, event):
+    def dragEnterEvent(self, event) ->None:
         if event.source() == self:
             event.ignore()
         else:
@@ -85,10 +86,10 @@ class NodeGraphViewList(QListWidget):
             print("drag enter event")
         
         # print(event)
-    def dragLeaveEvenet(self, event):
+    def dragLeaveEvenet(self, event) ->None:
         print("drag leave event")
         # print(event)
-    def dragMoveEvent(self, event):
+    def dragMoveEvent(self, event) ->None:
         if not self.addBlock:
             import hdefereval
             hdefereval.executeDeferred(self.AddItem)
@@ -96,7 +97,7 @@ class NodeGraphViewList(QListWidget):
           
         print("drag move event")
         # print(event)
-    def dragEvent(self, event):
+    def dragEvent(self, event) ->None:
         if not self.addBlock:
             import hdefereval
             hdefereval.executeDeferred(self.AddItem)

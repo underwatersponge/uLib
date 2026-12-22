@@ -1,5 +1,9 @@
 import hou
 
-def DeSerialization():
+from ..Utility.Utility import *
+
+def DeSerialization() ->None:
     node = hou.selectedNodes()[0].parent()
-    node.loadItemsFromFile("E:/Temp/Atempfortest/test.cpio")
+    nodeLibPathStr = GetNodeLibPathStr()
+    tempTest = nodeLibPathStr + "/Test/Test.cpio"
+    node.loadItemsFromFile(tempTest)
