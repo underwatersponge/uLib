@@ -18,15 +18,15 @@ class CategoryPanel(QFrame):
         layout.setContentsMargins(12, 16, 12, 16)
         layout.setSpacing(12)
 
-        title = QLabel("分类")
+        title = QLabel("Category")
         layout.addWidget(title)
 
         catMethon = QHBoxLayout()
         catMethon.setSpacing(8)
-        for label,kind in [("+分组", "groups"), ("+标签", "tags")]:
+        for label,kind in [("+Group", "groups"), ("+Tag", "tags")]:
             button = QPushButton(label)
             button.setAutoDefault(False)
-            button.setToolTip("新建" + ("分组" if kind == "groups" else "标签"))
+            button.setToolTip("New" + ("Group" if kind == "groups" else "Tag"))
             catMethon.addWidget(button)
         layout.addLayout(catMethon)
 
@@ -40,7 +40,7 @@ class CategoryPanel(QFrame):
         layout.addWidget(self.tree)
 
         editAction = QHBoxLayout()
-        for label, action in [("重命名", False), ("移除", True)]:
+        for label, action in [("Rename", False), ("Remove", True)]:
             button = QPushButton(label)
             button.setAutoDefault(False)
             editAction.addWidget(button)

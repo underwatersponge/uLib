@@ -10,6 +10,9 @@ import hou
 
 from ..Interaction.Serialization import Serialization
 from .NodeGraphicInfoEditor import NodeGraphicInfoEditorUI,NodeGraphicInfo
+from ..Utility.Utility import *
+from ..Interaction.Serialization import SerializationInfo,WorkContextEnum,GetWorkContext
+from ..Interaction.Serialization import WorkContextEnum
 
 class NodeGraphViewItem():
     def __init__(self):
@@ -21,14 +24,24 @@ class NodeGraphViewList(QListWidget):
         self.setDragEnabled(True)
         self.setViewMode(QListView.ViewMode.IconMode)
         self.setResizeMode(QListView.ResizeMode.Adjust)
-        for item in ["first", "second", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twenteen"]:
-            item = QListWidgetItem(item)
 
-            scriptDir = Path(__file__).resolve().parent
-            imagepath = scriptDir / "VOP_bxdf_pxrsurface.png"
-            item.setIcon(QtGui.QIcon(str(imagepath)))
-            item.setData(QtCore.Qt.ItemDataRole.UserRole,{"label":"Label", "id":37})
-            self.addItem(item)
+        folderPath = Path(GetNodeLibPathStr())
+        if folderPath.is_dir():
+            for x in folderPath.iterdir():
+                file = x / "info.json"
+                with open(str(file), "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    name = data["name"]
+                    workContext = WorkContextEnum[data["workContext"]]
+                    savePath = data["savePath"]
+
+                    item = QListWidgetItem(name)
+                    # TODO: image show
+                    scriptDir = Path(__file__).resolve().parent
+                    imagepath = scriptDir / "VOP_bxdf_pxrsurface.png"
+                    item.setIcon(QtGui.QIcon(str(imagepath)))
+                    item.setData(QtCore.Qt.ItemDataRole.UserRole,{"workContext":workContext.value,"savePath":savePath})
+                    self.addItem(item)
 
         self.itemClicked.connect(self.OnClicked)
         self.itemDoubleClicked.connect(self.OnDoubleClicked)
@@ -37,13 +50,14 @@ class NodeGraphViewList(QListWidget):
 
     def OnClicked(self, item:QListWidgetItem) ->None:
         data = item.data(QtCore.Qt.ItemDataRole.UserRole)
-        print(data)
+        print(WorkContextEnum(data["workContext"]).name, data["savePath"])
 
     def OnDoubleClicked(self,item:QListWidgetItem) ->None:
-        data = item.data(QtCore.Qt.ItemDataRole.UserRole)
         print("double clicked")
+        data = item.data(QtCore.Qt.ItemDataRole.UserRole)
+        print(WorkContextEnum(data["workContext"]).name, data["savePath"])
 
-    def AddItem(self, name:str = "hello") ->None:
+    def AddItem(self) ->None:
         # find a better way to implement that? a timer?
         presseL = QtGui.QGuiApplication.mouseButtons() & QtCore.Qt.MouseButton.LeftButton
         presseR = QtGui.QGuiApplication.mouseButtons() & QtCore.Qt.MouseButton.RightButton
@@ -55,23 +69,38 @@ class NodeGraphViewList(QListWidget):
             if ngInfoEdit.exec():
                 ngInfo = ngInfoEdit.GetData()
                 print("=============={}================={}==================".format(ngInfo.name,ngInfo.desc))
-            
-            item = QListWidgetItem(name)
+
+                nodeLibPathStr = GetNodeLibPathStr()
+                savePathStr = nodeLibPathStr + "/{}".format(ngInfo.name)
+
+                infoToSave = SerializationInfo()
+                infoToSave.name = ngInfo.name
+                infoToSave.workContext = GetWorkContext(nodes[0])
+                infoToSave.desc = ngInfo.desc
+                infoToSave.savePath = savePathStr
+
+            item = QListWidgetItem(ngInfo.name)
+            # TODO: image show
             scriptDir = Path(__file__).resolve().parent
             imagepath = scriptDir / "VOP_bxdf_pxrsurface.png"
-            item.setIcon(QtGui.QIcon(str(imagepath)))   
+            item.setIcon(QtGui.QIcon(str(imagepath)))
+            item.setData(QtCore.Qt.ItemDataRole.UserRole,{"workContext": infoToSave.workContext.value,"savePath":savePathStr})
             self.addItem(item)
-            Serialization(nodes,ngInfo)
+            Serialization(nodes,infoToSave)
         self.addBlock = False
 
     """Override Functions"""
     def startDrag(self, supportedActions) ->None:
         item = self.currentItem()
         data = item.data(QtCore.Qt.ItemDataRole.UserRole)
-        print(data)
-        print("draginig!")
+        savePathStr = data["savePath"]
+        workContext = data["workContext"]
+        print("draging,the data:{}".format(savePathStr))
+        print(workContext)
 
         mimeData = QtCore.QMimeData()
+        mimeData.setText(savePathStr)
+        mimeData.setData("x-workContext",str(workContext).encode())
 
         drag = QtGui.QDrag(self)
         drag.setMimeData(mimeData)

@@ -2,7 +2,6 @@ from pathlib import Path
 import json
 import importlib
 
-
 def LogWrite(log:str) ->None:
     try:
         rootPath = GetRootPath()

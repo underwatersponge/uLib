@@ -7,26 +7,34 @@ except ImportError:
 
 import hou
 
-from .DeSerialization import DeSerialization
+from .Serialization import WorkContextEnum,DeSerialization
 
 class DragFilter(QObject):
     def __init__(self):
         super().__init__()
+        self.cacheWorkContext = WorkContextEnum.NoContext
+        self.cacheSavePath = ""
 
     def DeSerializationNodes(self) ->None:
-        DeSerialization()
+        DeSerialization(self.cacheWorkContext, self.cacheSavePath)
 
     """Override Function"""
     def eventFilter(self, watched, event) ->bool:
-        if not isinstance(event, QEvent):
+        if not hou.isUIAvailable() or not isinstance(event, QEvent):
             return False
-        if not hou.isUIAvailable():
-            return False
-        
+
         pane = hou.ui.paneTabUnderCursor()
         if not isinstance(pane, hou.NetworkEditor):
             return False 
-        # make only trigger once? how to?
+
+        if event.type() == QEvent.Type.Drop:
+            print("===================info to debug=================\n")
+            mime = event.mimeData()
+            if mime.hasText():
+                self.cacheSavePath = mime.text()
+            if mime.hasFormat("x-workContext"):
+                bytedata = bytes(mime.data("x-workContext"))
+                self.cacheWorkContext = WorkContextEnum(int(bytedata.decode()))
         import hdefereval
         if event.type() == QEvent.Type.Drop:
             hdefereval.executeDeferred(self.DeSerializationNodes)

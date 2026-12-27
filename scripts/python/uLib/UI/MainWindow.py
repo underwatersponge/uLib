@@ -27,8 +27,8 @@ class MainWindow(QtWidgets.QWidget):
         self.splitter.setSizes([100,200,100])
         self.setStyleSheet("""
             QSplitter::handle{
-                background-color: #ff0000;
-                border:1px solid #00ff00;
+                background-color: #111111;
+                border:1px solid #aaaaaa;
             }
             """
             )
