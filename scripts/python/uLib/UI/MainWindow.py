@@ -10,6 +10,7 @@ from .CategoryPanel import CategoryPanel
 from .Viewport import Viewport
 from .InfoView import InfoView
 from ..Interaction.DragFilter import DragFilter
+from ..SQL import sql
 
 class MainWindow(QtWidgets.QWidget):
     def __init__(self, parent = None):
@@ -33,19 +34,40 @@ class MainWindow(QtWidgets.QWidget):
             """
             )
 
-        categoryPanel = CategoryPanel()
-        self.splitter.addWidget(categoryPanel)
-        viewport = Viewport()
-        self.splitter.addWidget(viewport)
-        infoView = InfoView()
-        self.splitter.addWidget(infoView)
+        self.categoryPanel = CategoryPanel()
+        self.splitter.addWidget(self.categoryPanel)
+        self.viewport = Viewport()
+        self.splitter.addWidget(self.viewport)
+        self.infoView = InfoView()
+        self.splitter.addWidget(self.infoView)
 
         self.vLayout.addWidget(self.splitter)
         self.setLayout(self.vLayout)
 
+        self.viewport.NGListItemChanged.connect(self.OnNGListItemChanged)
+
     def Show(self) ->None:
         self.show()
 
+    # def GetCurNGItem(self):
+    #     return(self.viewport.GetCurNGItem())
+
+    def OnNGListItemChanged(self,item:QtWidgets.QListWidgetItem):
+        data = item.data(QtCore.Qt.ItemDataRole.UserRole)
+        savePath = data["savePath"]
+        file = savePath + "/info.json"
+        print(file)
+        name = ""
+        workContext = ""
+        desc = ""
+        with open(file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            name = data["name"]
+            workContext = data["workContext"]
+            desc = data["desc"]
+        self.infoView.Refresh(name, workContext,desc)
+
     """Override Functions"""
     def closeEvent(self, event) ->None:
+        sql.CloseDB()
         QtWidgets.QApplication.instance().removeEventFilter(self.dragfilter)

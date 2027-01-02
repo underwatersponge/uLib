@@ -7,6 +7,7 @@ import hou
 
 from ..Utility.Utility import *
 from ..UI.NodeGraphicInfoEditor import NodeGraphicInfo
+from ..SQL import sql
 
 class WorkContextEnum(enum.Enum):
     NoContext = -1
@@ -45,6 +46,11 @@ class SerializationInfo():
                "desc":self.desc,
                "savePath":self.savePath}
 
+    def GetDictBase(self)->dict:
+        return{"name":self.name,
+               "workContext":self.workContext.AsStr(),
+               "savePath":self.savePath
+               }
 
 def GetWorkContext(node:hou.Node) ->WorkContextEnum:
     workContext = WorkContextEnum.NoContext
@@ -68,16 +74,21 @@ def Serialization(nodes, infoToSave:SerializationInfo) ->None:
         ngPath = str(basePath) +"/{}.cpio".format(infoToSave.name)
         parNode.saveItemsToFile(nodes, ngPath)
 
+        sql.GetDB().AddRow(*list(infoToSave.GetDictBase().values()))
+
 def DeSerialization(workContext: WorkContextEnum, path:str) ->None:
-    node = hou.selectedNodes()[0].parent()
-    curWorkContext = GetWorkContext(hou.selectedNodes()[0])
+    node = None
+    selectedNodes = hou.selectedNodes()
+    if(selectedNodes and selectedNodes[0] != None):
+        node = selectedNodes[0]
+    else:
+        pane = hou.ui.paneTabUnderCursor()
+        node = pane.currentNode()
+   
+    curWorkContext = GetWorkContext(node)
     if workContext != curWorkContext:
         print("Waring:please drag in right workcontext!!")
         return
     name = path.split("/")[-1]
-    print("==============teh name")
-    print(path)
-    print(name)
     pathStr = path + "/{}.cpio".format(name,name)
-    print(pathStr)
-    node.loadItemsFromFile(pathStr)
+    node.parent().loadItemsFromFile(pathStr)

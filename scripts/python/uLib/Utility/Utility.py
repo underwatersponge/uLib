@@ -23,3 +23,5 @@ def GetNodeLibPathStr() ->str:
             data = json.load(f)
             nodeLibPath = data["NodeLibPath"]
         return nodeLibPath
+def GetSQLPathStr() ->str:
+    return(GetNodeLibPathStr() + "/test.db");
